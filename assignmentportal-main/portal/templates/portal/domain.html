@@ -1,0 +1,28 @@
+{% extends 'portal/base.html' %}
+
+{% block content %}
+<div class="glass-panel" style="max-width: 450px; margin: 10vh auto;">
+    <div class="text-center mb-4">
+        <h2 class="mb-2">Select Domain</h2>
+        <p class="text-muted">Continuing as <strong class="text-gradient" style="font-size: 1.1em;">{{ role }}</strong>
+        </p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="domain" class="form-label">Choose Domain</label>
+            <select id="domain" name="domain" class="form-control" required>
+                <option value="" style="background: #24243e;">-- Select Domain --</option>
+                <option value="AI" style="background: #24243e;">Artificial Intelligence</option>
+                <option value="CSE" style="background: #24243e;">Computer Science (CSE)</option>
+                <option value="Data Science" style="background: #24243e;">Data Science</option>
+                <option value="Full Stack" style="background: #24243e;">Full Stack Development</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Continue to Login</button>
+    </form>
+</div>
+{% endblock %}

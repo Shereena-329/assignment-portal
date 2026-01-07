@@ -1,0 +1,31 @@
+{% extends 'portal/base.html' %}
+
+{% block content %}
+<div class="glass-panel" style="max-width: 450px; margin: 10vh auto;">
+    <div class="text-center mb-4">
+        <h2>Sign Up</h2>
+        <p class="text-muted">Join the Portal</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="form-group">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <p style="color: #e74c3c; font-size: 0.8rem; margin-top: 0.2rem;">{{ field.errors.0 }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Create Account</button>
+    </form>
+
+    <div class="text-center mt-3" style="margin-top: 1.5rem;">
+        <p style="font-size: 0.9rem;">Already have an account? <a href="{% url 'login' %}"
+                style="color: #667eea; font-weight: bold;">Login</a></p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'portal/base.html' %}
+
+{% block content %}
+<div class="glass-panel text-center" style="max-width: 600px; margin: 10vh auto;">
+    <h1 class="mb-4" style="font-size: 3rem;">Welcome to <span class="text-gradient">Portal</span></h1>
+    <p class="mb-4" style="color: var(--text-muted); font-size: 1.1rem;">Select your role to continue</p>
+
+    <div class="grid grid-cols-2" style="gap: 2rem; margin-top: 3rem;">
+        <a href="{% url 'teacher_dashboard' %}" class="glass-card" style="display: block; text-decoration: none;">
+            <h3 style="margin-bottom: 0.5rem;">Teacher</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">Manage assignments & grades
+            </p>
+            <div class="btn btn-primary" style="width: 100%;">Enter Portal</div>
+        </a>
+
+        <a href="{% url 'student_dashboard' %}" class="glass-card" style="display: block; text-decoration: none;">
+            <h3 style="margin-bottom: 0.5rem;">Student</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">Submit your work</p>
+            <div class="btn btn-primary" style="width: 100%;">Enter Portal</div>
+        </a>
+    </div>
+</div>
+{% endblock %}

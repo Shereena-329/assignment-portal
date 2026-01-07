@@ -1,0 +1,172 @@
+{% extends 'portal/base.html' %}
+
+{% block content %}
+<div style="margin-top: 3rem;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+      <h2>Teacher Dashboard</h2>
+      <p class="text-muted">Domain: <strong class="text-gradient">{{ domain }}</strong></p>
+    </div>
+    <div>
+      <button onclick="document.getElementById('createTaskModal').style.display='block'" class="btn btn-primary"
+        style="margin-right: 1rem;">
+        + Create New Task
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats / Tabs -->
+  <div class="grid grid-cols-2 mb-4" style="gap: 1rem;">
+    <div class="glass-panel text-center" style="padding: 1rem;">
+      <h3 style="color: #667eea;">{{ tasks.count }}</h3>
+      <p class="text-muted">Active Tasks</p>
+    </div>
+    <div class="glass-panel text-center" style="padding: 1rem;">
+      <h3 style="color: #667eea;">{{ assignments.count }}</h3>
+      <p class="text-muted">Submissions Received</p>
+    </div>
+  </div>
+
+  <h3 class="mb-4" style="border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem; margin-top: 3rem;">
+    Student Submissions</h3>
+
+  <div class="grid">
+    {% for assignment in assignments %}
+    <div class="glass-card" style="position: relative;">
+      <div style="display: flex; justify-content: space-between; align-items: start;">
+        <div>
+          <h3>
+            {% if assignment.task %}
+            {{ assignment.task.title }}
+            {% else %}
+            {{ assignment.title }} (Legacy)
+            {% endif %}
+          </h3>
+          <p class="text-muted" style="font-size: 0.9rem;">Student: <strong style="color: white;">{{ assignment.student.username|default:assignment.student_name }}</strong></p>
+          <p class="text-muted" style="font-size: 0.8rem; margin-top: 0.5rem;">Submitted: {{ assignment.submitted_at|date:"M d, Y H:i" }}</p>
+
+          {% if assignment.file %}
+          <a href="{{ assignment.file.url }}" class="btn btn-secondary"
+            style="font-size: 0.8rem; padding: 0.4rem 1rem; margin-top: 1rem;" target="_blank">Download File</a>
+          {% endif %}
+        </div>
+
+        <div style="text-align: right;">
+          {% if assignment.grade %}
+          <div
+            style="background: rgba(46, 204, 113, 0.2); border: 1px solid rgba(46, 204, 113, 0.4); color: #2ecc71; padding: 0.3rem 0.8rem; border-radius: 8px; display: inline-block; font-weight: bold;">
+            Grade: {{ assignment.grade }}
+          </div>
+          {% else %}
+          <div
+            style="background: rgba(231, 76, 60, 0.2); border: 1px solid rgba(231, 76, 60, 0.4); color: #e74c3c; padding: 0.3rem 0.8rem; border-radius: 8px; display: inline-block; font-size: 0.8rem;">
+            Not Graded
+          </div>
+          {% endif %}
+
+          {% if assignment.task and assignment.task.due_date %}
+          <p style="font-size: 0.8rem; color: #f39c12; margin-top: 0.5rem;">Due: {{ assignment.task.due_date|date:"M d" }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if assignment.review %}
+      <div style="margin-top: 1rem; background: rgba(0,0,0,0.2); padding: 0.8rem; border-radius: 8px;">
+        <p style="font-size: 0.9rem; color: var(--text-muted);">Review: <em style="color: white;">{{ assignment.review }}</em></p>
+      </div>
+      {% endif %}
+
+      <button onclick="openGradingModal('{{ assignment.id }}', '{{ assignment.grade }}', '{{ assignment.review }}')"
+        class="btn btn-primary" style="margin-top: 1.5rem; width: 100%; font-size: 0.9rem;">
+        Grade / Update
+      </button>
+    </div>
+    {% empty %}
+    <div class="glass-panel text-center">
+      <p>No submissions found for {{ domain }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Create Task Modal -->
+<div id="createTaskModal" class="modal">
+  <div class="glass-panel modal-content">
+    <span class="close-modal" onclick="document.getElementById('createTaskModal').style.display='none'">&times;</span>
+    <h3 class="mb-4">Create New Task</h3>
+
+    <form method="post" action="{% url 'create_task' %}">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Task Title</label>
+        <input type="text" name="title" class="form-control" placeholder="e.g. Week 2 Project" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description (Optional)</label>
+        <textarea name="description" class="form-control" rows="3" placeholder="Instructions..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Due Date</label>
+        <input type="date" name="due_date" class="form-control">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Create Task</button>
+    </form>
+  </div>
+</div>
+
+<!-- Grading Modal -->
+<div id="gradingModal" class="modal">
+  <div class="glass-panel modal-content">
+    <span class="close-modal" onclick="document.getElementById('gradingModal').style.display='none'">&times;</span>
+    <h3 class="mb-4">Grade Assignment</h3>
+
+    <form id="gradingForm" method="post" action="">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label">Grade</label>
+        <input type="text" name="grade" id="modalGrade" class="form-control" placeholder="e.g. A, 90/100">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Review / Feedback</label>
+        <textarea name="review" id="modalReview" class="form-control" rows="4"
+          placeholder="Enter feedback..."></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Save Grade</button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Grading Modal Logic
+  const gradingModal = document.getElementById('gradingModal');
+  const gradingForm = document.getElementById('gradingForm');
+  const gradeInput = document.getElementById('modalGrade');
+  const reviewInput = document.getElementById('modalReview');
+
+  function openGradingModal(id, grade, review) {
+    gradingForm.action = `/update-assignment/${id}/`;
+    gradeInput.value = grade && grade !== 'None' ? grade : '';
+    reviewInput.value = review && review !== 'None' ? review : '';
+    gradingModal.style.display = "block";
+  }
+
+  // Close on outside click
+  window.onclick = function (event) {
+    if (event.target == gradingModal) {
+      gradingModal.style.display = "none";
+    }
+    if (event.target == document.getElementById('createTaskModal')) {
+      document.getElementById('createTaskModal').style.display = "none";
+    }
+  }
+</script>
+{% endblock %}

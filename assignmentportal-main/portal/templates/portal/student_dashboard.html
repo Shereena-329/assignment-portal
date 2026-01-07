@@ -1,0 +1,46 @@
+{% extends 'portal/base.html' %}
+
+{% block content %}
+<div style="margin-top: 3rem;">
+    <div style="margin-bottom: 2rem;">
+        <h2>Student Dashboard</h2>
+        <p class="text-muted">Welcome, <strong class="text-gradient">{{ user.username }}</strong></p>
+        <p class="text-muted">Domain: <strong class="text-gradient">{{ domain }}</strong></p>
+    </div>
+
+    {% if not tasks %}
+    <div class="glass-panel text-center">
+        <h3>No Active Tasks</h3>
+        <p class="text-muted">There are no assignments for {{ domain }} yet.</p>
+    </div>
+    {% else %}
+    <div class="grid">
+        {% for task in tasks %}
+        <div class="glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div>
+                    <h3>{{ task.title }}</h3>
+                    {% if task.description %}
+                    <p class="text-muted" style="margin-bottom: 1rem;">{{ task.description }}</p>
+                    {% endif %}
+                    <p style="font-size: 0.8rem; color: var(--text-muted);">Posted: {{ task.created_at|date:"M d, Y" }}
+                    </p>
+                </div>
+
+                <div style="text-align: right;">
+                    {% if task.due_date %}
+                    <p style="color: #f39c12; font-weight: bold; font-size: 0.9rem;">Due: {{ task.due_date|date:"M d, Y" }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <a href="{% url 'submit_assignment' task.id %}" class="btn btn-primary"
+                style="margin-top: 1.5rem; display: block; text-align: center;">
+                Submit Assignment
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
